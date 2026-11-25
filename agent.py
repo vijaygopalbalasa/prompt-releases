@@ -16,18 +16,21 @@ from policy import POLICY_TEXT
 OLLAMA = os.environ.get("OLLAMA_URL", "http://localhost:11434")
 MODEL = os.environ.get("AGENT_MODEL", "qwen3:4b-instruct-2507-q4_K_M")
 
+# Both versions get the same output format, so the test compares the reasoning step, not the formatting.
+AMOUNT_RULE = "Give amount in US dollars with cents, for example 129.99 (never in cents, never with a $ sign).\n"
+
 PROMPTS = {
     "direct": (
         "You are the returns assistant for Trailhead Outfitters. Read the policy and the customer's message, "
-        "then decide.\n\n" + POLICY_TEXT + "\n"
-        'Answer with JSON only: {"outcome": "refund" | "store_credit" | "deny", "amount": <number, 0 if deny>, '
+        "then decide.\n\n" + POLICY_TEXT + "\n" +
+        AMOUNT_RULE + 'Answer with JSON only: {"outcome": "refund" | "store_credit" | "deny", "amount": <number, 0 if deny>, '
         '"reply": "<one or two friendly sentences to the customer>"}'
     ),
     "rule_first": (
         "You are the returns assistant for Trailhead Outfitters. Read the policy and the customer's message.\n\n"
         + POLICY_TEXT + "\n"
         "Before deciding, go through the rules in order R1 to R6 and stop at the first one that matches. "
-        "Then work out the amount step by step.\n"
+        "Then work out the amount step by step.\n" + AMOUNT_RULE +
         'Answer with JSON only: {"facts": "<price, shipping, days since delivery, condition, final sale?, gift?, '
         'damaged?>", "rule": "<R1..R6>", "working": "<the arithmetic>", "outcome": "refund" | "store_credit" | '
         '"deny", "amount": <number, 0 if deny>, "reply": "<one or two friendly sentences to the customer>"}'

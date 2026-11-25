@@ -9,7 +9,7 @@ x-flagsmith-env: &flagsmith-env
   DATABASE_URL: postgresql://postgres:password@postgres:5432/flagsmith
   USE_POSTGRES_FOR_ANALYTICS: 'true' # Store API and Flag Analytics data in Postgres
   ENVIRONMENT: production # set to 'production' in production.
-  DJANGO_ALLOWED_HOSTS: '*' # Change this in production
+  DJANGO_ALLOWED_HOSTS: 'localhost,127.0.0.1' # local demo only
   FLAGSMITH_DOMAIN: localhost:8000 # Change this in production
   DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}
   WAREHOUSE_CREDENTIALS_SECRET: ${WAREHOUSE_CREDENTIALS_SECRET}
@@ -78,7 +78,7 @@ services:
     environment:
       <<: *flagsmith-env
     ports:
-      - 8000:8000
+      - 127.0.0.1:8000:8000
     depends_on:
       migrate-db:
         condition: service_completed_successfully
@@ -90,8 +90,6 @@ services:
     restart: unless-stopped
     environment:
       <<: *flagsmith-env
-    ports:
-      - 8001:8000
     depends_on:
       migrate-db:
         condition: service_completed_successfully

@@ -1,0 +1,34 @@
+"""Explain the result from the raw log: accuracy per policy rule, the kind of mistake, and speed, per version.
+
+Flagsmith says which version wins. This says why. Usage: .venv/bin/python explain.py runs/<prefix>.jsonl
+"""
+import json, statistics, sys
+from collections import defaultdict
+
+rows = [json.loads(l) for l in open(sys.argv[1])]
+variants = sorted({r["variant"] for r in rows})
+by = defaultdict(lambda: defaultdict(list))
+for r in rows:
+    key = f"{r['expected']['rule']} {r['expected']['outcome']}"
+    by[key][r["variant"]].append(r)
+
+print(f"{len(rows)} users from {sys.argv[1]}\n")
+print(f"{'policy case':22s}" + "".join(f"{v:>18s}" for v in variants))
+for key in sorted(by):
+    cells = []
+    for v in variants:
+        rs = by[key][v]
+        cells.append(f"{sum(r['grade']['resolved'] for r in rs):>6d}/{len(rs):<4d}{(sum(r['grade']['resolved'] for r in rs) / len(rs) if rs else 0):>6.0%}" if rs else f"{'-':>18s}")
+    print(f"{key:22s}" + "".join(f"{c:>18s}" for c in cells))
+
+print("\nmistakes by kind")
+for v in variants:
+    rs = [r for r in rows if r["variant"] == v]
+    bad = [r for r in rs if not r["grade"]["resolved"]]
+    wrong_outcome = sum(r["answer"].get("outcome") != r["expected"]["outcome"] for r in bad)
+    no_answer = sum(r["answer"].get("outcome") is None for r in bad)
+    over = sum(r["grade"]["overpaid"] > 0 for r in rs)
+    secs = [r["answer"].get("_seconds", 0) for r in rs]
+    print(f"  {v:10s} users {len(rs)}  wrong decision {wrong_outcome}  right decision, wrong amount {len(bad) - wrong_outcome}"
+          f"  (no usable answer {no_answer})  overpaid {over}  median reply {statistics.median(secs):.1f}s"
+          f"  median output tokens {statistics.median(r['answer'].get('_tokens', 0) for r in rs):.0f}")

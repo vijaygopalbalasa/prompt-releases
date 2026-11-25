@@ -13,7 +13,7 @@ state = json.load(open("state.json"))
 api = os.environ.get("FLAGSMITH_API", "http://localhost:8000/api/v1")
 S = requests.Session()
 S.headers["Authorization"] = "Token " + open(os.environ.get("FLAGSMITH_TOKEN_FILE", ".token")).read().strip()
-r = S.post(f"{api}/environments/{state['env_key']}/experiments/{state['experiment']}/complete/", json={"rollout_decision": decision})
+r = S.post(f"{api}/environments/{state['env_key']}/experiments/{state['experiment']}/complete/", json={"rollout_decision": decision, **({"rollout_variant": state["mv_option"]} if decision == "variant" else {})})
 print("complete:", r.status_code, r.json().get("status") if r.ok else r.text[:300])
 fs = Flagsmith(environment_key=state["env_key"], api_url=api + "/")
 got = {str(fs.get_identity_flags(f"after_rollout_{i}").get_feature_value("returns_agent_prompt")) for i in range(20)}
