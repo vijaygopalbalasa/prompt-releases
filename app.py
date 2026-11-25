@@ -33,6 +33,12 @@ class H(BaseHTTPRequestHandler):
     def do_POST(self):
         if self.path != "/api/ticket":
             return self._send(404, b'{"error":"not found"}')
+        # Local demo server: only same-origin JSON requests to a localhost Host (blocks cross-site posts and DNS rebinding).
+        host = self.headers.get("Host", "")
+        origin = self.headers.get("Origin")
+        if host.split(":")[0] not in ("127.0.0.1", "localhost") or (origin and origin not in (f"http://{host}",)) \
+                or not self.headers.get("Content-Type", "").startswith("application/json"):
+            return self._send(403, b'{"error":"local same-origin JSON requests only"}')
         try:
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0)) or 0) or b"{}")
             uid = str(body.get("user", ""))[:64]
