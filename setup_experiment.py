@@ -25,10 +25,10 @@ def call(method, path, body=None):
     return r.json() if r.content else None
 
 
-orgs = call("GET", "/organisations/")
-orgs = orgs["results"] if isinstance(orgs, dict) else orgs
-org = next((o for o in orgs if o["name"] == "Trailhead Outfitters"), None) or call("POST", "/organisations/", {"name": "Trailhead Outfitters"})
-project = call("POST", "/projects/", {"name": f"Returns agent {time.strftime('%m%d-%H%M')}", "organisation": org["id"]})
+# Self-hosted open source allows one project per organisation, so each experiment run gets its own.
+stamp = time.strftime("%m%d-%H%M")
+org = call("POST", "/organisations/", {"name": f"Trailhead Outfitters {stamp}"})
+project = call("POST", "/projects/", {"name": "Support desk", "organisation": org["id"]})
 envs = call("GET", f"/environments/?project={project['id']}")
 envs = envs["results"] if isinstance(envs, dict) else envs
 env = next((e for e in envs if e["name"] == "Production"), None) or call("POST", "/environments/", {"name": "Production", "project": project["id"]})

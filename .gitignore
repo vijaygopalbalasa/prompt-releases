@@ -3,3 +3,5 @@
 .env
 state.json
 __pycache__/
+runs/smoke.jsonl
+runs/apptest.jsonl
