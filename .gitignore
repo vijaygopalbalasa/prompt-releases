@@ -1,0 +1,5 @@
+.venv/
+.token
+.env
+state.json
+__pycache__/
