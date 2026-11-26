@@ -32,7 +32,7 @@ resolved depends only on what the model answered. Every ticket, raw answer and a
 
 ## Results
 
-Experiment run on Nov 26, 2026 (09:13 to 11:15 IST): 1,200 simulated customers, split by Flagsmith.
+Experiment run on Nov 26, 2026 (09:09 to 11:12 IST): 1,200 simulated customers, split by Flagsmith.
 
 ![Flagsmith experiment results: rule_first wins with over 99% probability, +79.9% lift](docs/flagsmith-results.png)
 
