@@ -83,7 +83,7 @@ Raw data: every ticket, raw model answer and audit is in `runs/official.jsonl`; 
   60-day gift window and the 15% restocking fee every time. A larger model would likely do better, which is a
   reason to run the same experiment again when you change models.
 - **Why "experiment 8"?** Experiments 1 to 7 on this self-hosted Flagsmith were plumbing tests (setup, a
-  20-customer smoke test, rollout checks). Experiment 8 is the only one whose numbers are reported.
+  20-customer smoke test, rollout checks). Experiment 8 is the only one whose numbers are reported; experiment 9 is a 30-customer run filmed for the video.
 
 ## Use it for your own agent
 
