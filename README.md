@@ -10,6 +10,11 @@ Experimentation, and roll out the winner with the same flag.
 
 Everything runs locally on self-hosted open source Flagsmith. No cloud account, no paid API.
 
+**In short:** 1,200 simulated customers, split 50/50 by Flagsmith. Rule-first resolved 81.5% of tickets exactly against
+45.3% (over 99% chance to be best), and overpaid refunds fell from 44% to 13%. The price: median reply 7.7 s instead of
+2.8 s. The winner was rolled out with the same flag. The grader is the store's policy written as code (by me, with tests);
+every ticket, raw answer and audit is in `runs/official.jsonl`.
+
 ## The experiment
 
 | | |
@@ -43,8 +48,7 @@ Experiment run on Nov 26, 2026 (09:09 to 11:12 IST): 1,200 simulated customers, 
 | Slow reply, over 5 s (the cost) | 0.5% | 93.3% | no interval: control has 3 slow replies, under Flagsmith's minimum of 5 conversions |
 
 Median reply: 2.8 s for `direct`, 7.7 s for `rule_first` (188 output tokens against 67). So the change ships, with
-its price stated: replies take about 5 seconds longer, and in return the agent stops giving away most of the
-refunds it should have refused. The winner was then rolled out with the same flag (`ship_winner.py`): the experiment
+its price stated: replies take about 5 seconds longer, and in return overpaid refunds fall from 44% of tickets to 13%. The winner was then rolled out with the same flag (`ship_winner.py`): the experiment
 shows "rule_first rolled out to everyone", and 20 new customers all got `rule_first`.
 
 **Why it won** (`explain.py runs/official.jsonl`, exact decision and amount, per policy case):
@@ -67,6 +71,10 @@ has a time limit or a fee: it refunds after day 60, forgets the 15% restocking f
 credit between day 31 and 60. Naming the rule first fixes most of that. It is slightly worse on damaged items (92%
 against 97%), and late opened electronics are still a coin flip, which is where the next experiment would go.
 
+Right decision for the right reason? `rule_first` also names the rule it applied: it names the policy's rule on 90% of
+tickets (561 of 626). Of its 510 resolved tickets, 469 name the right rule and 41 (8%) reach the right decision and amount
+while naming the wrong rule. The `direct` version names no rule, so this check exists only for `rule_first`.
+
 The hypothesis came from a 30-ticket pilot (`pilot.py`, 50% against 97%). The experiment used fresh customers.
 Raw data: every ticket, raw model answer and audit is in `runs/official.jsonl`; Flagsmith's numbers in
 `results/official-results.txt`.
@@ -80,7 +88,7 @@ Raw data: every ticket, raw model answer and audit is in `runs/official.jsonl`; 
   lines, with tests in `tests/test_policy.py`). It is the same for both versions, and every ticket's facts,
   expected answer and the model's raw reply are in `runs/official.jsonl`, so any number can be checked by hand.
 - **Direct scores 0% on three cases.** That is what this 4B model does with those instructions: it ignores the
-  60-day gift window and the 15% restocking fee every time. A larger model would likely do better, which is a
+  60-day gift window, the 15% restocking fee and the 30-day limit on opened electronics every time. A larger model would likely do better, which is a
   reason to run the same experiment again when you change models.
 - **Why "experiment 8"?** Experiments 1 to 7 on this self-hosted Flagsmith were plumbing tests (setup, a
   20-customer smoke test, rollout checks). Experiment 8 is the only one whose numbers are reported; experiment 9 is a 30-customer run filmed for the video.
@@ -118,6 +126,13 @@ customer ──HTTP──> app.py ──> service.handle()
 | `explain.py` | Why it won: accuracy per policy rule, kind of mistake, speed |
 | `ship_winner.py` | Ends the experiment and rolls the winner out to everyone with the same flag |
 
+## Reading the Flagsmith dashboard
+
+- `Control` is the flag's control value, `direct`; the variant is `rule_first`.
+- "Current rollout 100%" on the running experiment means every customer is enrolled; the 50/50 below it is the split.
+- After `ship_winner.py` the experiment shows "Completed" and "rule_first rolled out to everyone"
+  (`docs/flagsmith-results.png` is the same experiment while it was running).
+
 ## Run it yourself
 
 Needs Docker, Python 3.11+, and [Ollama](https://ollama.com).
@@ -132,9 +147,12 @@ docker compose up -d                             # Flagsmith, Postgres, task pro
 .venv/bin/python app.py                          # http://127.0.0.1:5050
 .venv/bin/python traffic.py 1200 run1            # in a second terminal
 .venv/bin/python results.py --refresh
-.venv/bin/python explain.py runs/app.jsonl       # the official run: runs/official.jsonl
+.venv/bin/python explain.py runs/app.jsonl       # your run (the reported run is runs/official.jsonl)
 .venv/bin/python ship_winner.py rule_first
 ```
+
+Quick look first (about 5 minutes): `traffic.py 40 smoke` sends 40 customers; `results.py --refresh` then shows
+Flagsmith's numbers (too few customers for a verdict, but every piece runs).
 
 The Flagsmith dashboard is at http://localhost:8000 (log in with the email and password in `.env`).
 Port 8000 taken? Set `FLAGSMITH_PORT=8100` for `docker compose`, and `FLAGSMITH_API=http://localhost:8100/api/v1`,

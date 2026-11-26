@@ -1,15 +1,16 @@
 """End the experiment and roll the winning instructions out to everyone, with the same flag.
 
-Usage: .venv/bin/python ship_winner.py rule_first|direct
+Usage: .venv/bin/python ship_winner.py <the value to ship: the experiment's control or its variant>
 Then checks 20 brand-new users: every one of them should now get the shipped version.
 """
 import json, os, sys
 import requests
 from flagsmith import Flagsmith
 
-choice = sys.argv[1] if len(sys.argv) > 1 else "rule_first"
-decision = {"rule_first": "variant", "direct": "control"}[choice]
 state = json.load(open("state.json"))
+control, variant = state.get("control", "direct"), state.get("variant", "rule_first")
+choice = sys.argv[1] if len(sys.argv) > 1 else variant
+decision = {variant: "variant", control: "control"}[choice]
 api = os.environ.get("FLAGSMITH_API", "http://localhost:8000/api/v1")
 S = requests.Session()
 S.headers["Authorization"] = "Token " + open(os.environ.get("FLAGSMITH_TOKEN_FILE", ".token")).read().strip()

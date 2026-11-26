@@ -38,3 +38,16 @@ for v in variants:
     print(f"  {v:10s} users {len(rs)}  wrong decision {wrong_outcome}  right decision, wrong amount {len(bad) - wrong_outcome}"
           f"  (no usable answer {no_answer})  overpaid {over}  median reply {statistics.median(secs):.1f}s"
           f"  median output tokens {statistics.median(r['answer'].get('_tokens', 0) for r in rs):.0f}")
+
+# rule_first also names a rule; check it against the policy's rule (direct gives no rule, so it has no row here).
+named = [r for r in rows if "rule" in r["answer"]]
+if named:
+    import re
+    def rule_of(s):
+        m = re.search(r"R\s*([1-7])", str(s))
+        return f"R{m.group(1)}" if m else None
+    right = [rule_of(r["answer"]["rule"]) == r["expected"]["rule"] for r in named]
+    resolved = [r["grade"]["resolved"] for r in named]
+    print(f"\nrule named (rule_first): right rule {sum(right)}/{len(named)} ({sum(right) / len(named):.0%});"
+          f" resolved with the right rule {sum(a and b for a, b in zip(right, resolved))};"
+          f" resolved while naming the wrong rule {sum(b and not a for a, b in zip(right, resolved))}")

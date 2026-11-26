@@ -15,3 +15,5 @@ R6 store_credit  unused, day 31 to 60                    17/80     21%     64/92
 mistakes by kind
   direct     users 574  wrong decision 263  right decision, wrong amount 51  (no usable answer 0)  overpaid 255  median reply 2.8s  median output tokens 67
   rule_first users 626  wrong decision 101  right decision, wrong amount 15  (no usable answer 0)  overpaid 83  median reply 7.7s  median output tokens 188
+
+rule named (rule_first): right rule 561/626 (90%); resolved with the right rule 469; resolved while naming the wrong rule 41

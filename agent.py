@@ -1,9 +1,11 @@
 """The returns agent: a small open model (Qwen3 4B, run locally by Ollama) reading the policy and a ticket.
 
-Two versions of its instructions sit behind the Flagsmith flag `returns_agent_prompt`:
-  direct      (control) decide and reply
-  rule_first  (variant) name the matching rule and show the amount working, then decide
-Same model, same policy, same settings; only the instructions differ.
+Versions of its instructions sit behind the Flagsmith flag `returns_agent_prompt`:
+  direct       decide and reply                                         (official run: control)
+  rule_first   name the matching rule and show the amount working, then decide   (official run: variant, shipped)
+  think_first  think it through step by step, then decide              (follow-up: challenger to rule_first)
+Same model, same policy, same settings and the same amount line; only the instructions (and the JSON keys they
+ask for) differ.
 """
 import json
 import os
@@ -16,7 +18,7 @@ from policy import POLICY_TEXT
 OLLAMA = os.environ.get("OLLAMA_URL", "http://localhost:11434")
 MODEL = os.environ.get("AGENT_MODEL", "qwen3:4b-instruct-2507-q4_K_M")
 
-# Both versions get the same output format, so the test compares the reasoning step, not the formatting.
+# Every version gets the same amount line, so a test compares the reasoning step, not number formatting.
 AMOUNT_RULE = "Give amount in US dollars with cents, for example 129.99 (never in cents, never with a $ sign).\n"
 
 PROMPTS = {
@@ -33,6 +35,15 @@ PROMPTS = {
         "Then work out the amount step by step.\n" + AMOUNT_RULE +
         'Answer with JSON only: {"facts": "<price, shipping, days since delivery, condition, final sale?, gift?, '
         'damaged?>", "rule": "<R1..R6>", "working": "<the arithmetic>", "outcome": "refund" | "store_credit" | '
+        '"deny", "amount": <number, 0 if deny>, "reply": "<one or two friendly sentences to the customer>"}'
+    ),
+    # Follow-up challenger: generic step-by-step reasoning with as much room as rule_first, but no instruction to walk
+    # the rules in order. Tests whether naming the rule is what helps, or just reasoning before answering.
+    "think_first": (
+        "You are the returns assistant for Trailhead Outfitters. Read the policy and the customer's message.\n\n"
+        + POLICY_TEXT + "\n"
+        "Before deciding, think it through step by step.\n" + AMOUNT_RULE +
+        'Answer with JSON only: {"thinking": "<your step by step reasoning>", "outcome": "refund" | "store_credit" | '
         '"deny", "amount": <number, 0 if deny>, "reply": "<one or two friendly sentences to the customer>"}'
     ),
 }

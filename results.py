@@ -37,6 +37,6 @@ for m in res["payload"]["metrics"]:
         print(f"  {arm:10s} users {s['n']:5d}  with event {s['sum']:5.0f}  rate {s['sum'] / s['n']:.1%}")
     for arm, inf in (m.get("inference") or {}).items():
         if inf:
-            print(f"  {arm} vs direct: lift {inf['lift']:+.1%}, 95% interval [{inf['ci_low']:+.1%}, {inf['ci_high']:+.1%}], chance it beats control {inf['chance_to_win']:.1%}")
+            print(f"  {arm} vs {state.get('control', 'direct')}: lift {inf['lift']:+.1%}, 95% interval [{inf['ci_low']:+.1%}, {inf['ci_high']:+.1%}], chance it beats control {inf['chance_to_win']:.1%}")
         else:
             print(f"  {arm}: still collecting data")
