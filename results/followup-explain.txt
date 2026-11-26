@@ -1,0 +1,23 @@
+700 users from runs/followup.jsonl
+
+policy case                                                 rule_first       think_first
+R1 refund  damaged, refund + shipping                    28/33     85%      8/37     22%
+R2 deny  final sale                                      42/44     95%     23/23    100%
+R3 deny  used                                            37/43     86%     54/57     95%
+R4 deny  gift, after day 60                              15/17     88%     13/14     93%
+R4 store_credit  gift, day 60 or sooner                  17/17    100%      5/23     22%
+R5 deny  opened electronics, after day 30                10/20     50%     11/20     55%
+R5 refund  opened electronics, minus 15%                  8/9      89%      1/10     10%
+R6 deny  unused, after day 60                            34/54     63%     46/58     79%
+R6 refund  unused, day 30 or sooner                      57/61     93%     20/58     34%
+R6 store_credit  unused, day 31 to 60                    32/44     73%     23/58     40%
+
+equal weight per policy case: rule_first 82.3%  think_first 54.9%
+
+mistakes by kind
+  rule_first users 342  wrong decision 50  right decision, wrong amount 12 (of which written in cents 2)  (no usable answer 0)  overpaid 44  median reply 8.7s  median output tokens 185
+  think_first users 358  wrong decision 51  right decision, wrong amount 103 (of which written in cents 98)  (no usable answer 0)  overpaid 128  median reply 15.4s  median output tokens 328
+
+rule named (rule_first): right rule 311/342 (91%); resolved with the right rule 264; resolved while naming the wrong rule 16
+
+if amounts written in cents were divided by 100 (post hoc, not the grader): rule_first 282/342 (82.5%)  think_first 301/358 (84.1%)

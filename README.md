@@ -13,7 +13,8 @@ Everything runs locally on self-hosted open source Flagsmith. No cloud account, 
 **In short:** 1,200 simulated customers, split 50/50 by Flagsmith. Rule-first resolved 81.5% of tickets exactly against
 45.3% (over 99% chance to be best), and overpaid refunds fell from 44% to 13%. The price: median reply 7.7 s instead of
 2.8 s. The winner was rolled out with the same flag. The grader is the store's policy written as code (by me, with tests);
-every ticket, raw answer and audit is in `runs/official.jsonl`.
+every ticket, raw answer and audit is in `runs/official.jsonl`. A follow-up against a generic "think step by step" prompt
+(700 more customers) kept `rule_first`: the generic prompt decided just as well, but wrote half its refund amounts in cents.
 
 ## The experiment
 
@@ -86,11 +87,50 @@ The hypothesis came from a 30-ticket pilot (`pilot.py`, 50% against 97%). The ex
 Raw data: every ticket, raw model answer and audit is in `runs/official.jsonl`; Flagsmith's numbers in
 `results/official-results.txt`.
 
+## Follow-up: is it the rule, or just thinking first?
+
+A fair objection to the first result: `rule_first` also gives the model room to reason, so maybe any "think first"
+prompt would do as well. So the next prompt change went through the same flag. Experiment 10, written down before any
+traffic (commit `c7315e4`): `rule_first` (now shipped) as the control, against `think_first`, a generic "think it through
+step by step" prompt with the same policy text, the same amount line and no output limit. 700 new simulated customers,
+Nov 26, 14:27 to 17:05 IST.
+
+![Flagsmith follow-up results: control rule_first wins with over 99% probability](docs/flagsmith-followup.png)
+
+| Metric (Flagsmith Experimentation) | rule_first, control (342 users) | think_first (358 users) | Flagsmith's verdict |
+|---|---|---|---|
+| Ticket resolved correctly (primary, up) | **81.9%** | 57.0% | think_first -30.4%, 95% interval [-37.6%, -23.2%]; rule_first over 99% chance to be best |
+| Refund overpaid (down) | **12.9%** | 35.8% | think_first +177.9%, interval [+92.0%, +263.8%] |
+| Slow reply, over 5 s (the cost) | 95.6% | 100% | think_first +4.6%, interval [+2.2%, +7.0%] |
+
+Median reply: 8.7 s for `rule_first`, 15.4 s for `think_first` (185 output tokens against 328). The experiment was
+completed with `rule_first` rolled out to everyone (`results/followup-ship.txt`).
+
+**The prediction held, the reason did not.** The written hypothesis said naming the rule is what helps. But the two
+versions made the wrong decision equally often (50 of 342 against 51 of 358 tickets, about 14.5% each), and
+`think_first` walked the rules R1, R2, R3 on its own (its notes name R1 and R2 on 294 of 358 tickets). It lost on the amount: on 98 of its 186 tickets that should pay
+something, it wrote the amount in cents. Customer `followup_00015` was told "You'll receive a full refund of $315.95 for
+the jacket", while the amount the refund system would pay was 31595. Both prompts carry the same line: give the amount
+in dollars with cents, never in cents. `rule_first` wrote cents on 2 tickets.
+
+If every amount written in cents is divided by 100 after the fact (not the grader; `explain.py` prints it as a separate
+line, added after seeing this data), `think_first` would resolve 84.1% against 82.5%: about the same, at nearly twice the
+reply time. So generic thinking decides as well; what it does not do is keep the money field right. Whether writing the
+arithmetic first is what keeps it right is not tested here. That is the next experiment: `think_first` plus a check in
+code that rejects an amount 100 times too big.
+
+Run notes: one request (customer `followup_00664`) failed on a slow Flagsmith reply and stopped the traffic script; it
+was resent and the last 35 customers were sent the same way. Flagsmith's counts match the log exactly (342 and 358
+users, 280 and 204 resolved, 44 and 128 overpaid). Raw data `runs/followup.jsonl`; `results/followup-results.txt`,
+`results/followup-explain.txt`.
+
 ## Fair questions
 
 - **Isn't this just "reasoning beats no reasoning"?** Yes, and that is exactly the change someone wanted to ship.
   The point is that it costs something: about 120 more output tokens and 5 more seconds per ticket. Flagsmith
-  measured both sides, so the decision is made with the price on the table, not on a hunch.
+  measured both sides, so the decision is made with the price on the table, not on a hunch. The next question, whether
+  any reasoning would do, got its own experiment (see Follow-up): a generic think-step-by-step prompt decides as well,
+  but resolves 57% against 82% because it writes half its refund amounts in cents.
 - **The same person wrote the agent and the grader.** The grader is the policy as code (`policy.decide`, about 20
   lines, with tests in `tests/test_policy.py`). It is the same for both versions, and every ticket's facts,
   expected answer and the model's raw reply are in `runs/official.jsonl`, so any number can be checked by hand.
@@ -98,7 +138,8 @@ Raw data: every ticket, raw model answer and audit is in `runs/official.jsonl`; 
   60-day gift window, the 15% restocking fee and the 30-day limit on opened electronics every time. A larger model would likely do better, which is a
   reason to run the same experiment again when you change models.
 - **Why "experiment 8"?** Experiments 1 to 7 on this self-hosted Flagsmith were plumbing tests (setup, a
-  20-customer smoke test, rollout checks). Experiment 8 is the only one whose numbers are reported; experiment 9 is a 30-customer run filmed for the video.
+  20-customer smoke test, rollout checks). Experiment 8 is the first reported result; experiment 9 is a 30-customer run filmed for the video; experiment 10
+  is the follow-up.
 
 ## Use it for your own agent
 
@@ -156,6 +197,7 @@ docker compose up -d                             # Flagsmith, Postgres, task pro
 .venv/bin/python results.py --refresh
 .venv/bin/python explain.py runs/app.jsonl       # your run (the reported run is runs/official.jsonl)
 .venv/bin/python ship_winner.py rule_first
+.venv/bin/python setup_experiment.py --follow-up # the follow-up: rule_first against think_first (new org, new state.json)
 ```
 
 Quick look first (about 5 minutes): `traffic.py 40 smoke` sends 40 customers; `results.py --refresh` then shows

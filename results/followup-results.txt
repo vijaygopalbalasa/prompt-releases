@@ -1,0 +1,19 @@
+
+Generic step-by-step thinking vs rule-first  [running]
+Hypothesis: Naming the matching rule is what helps, not just reasoning first: a generic think-step-by-step prompt with the same room to reason resolves fewer tickets exactly than rule_first, and overpays more refunds.
+as of 2026-11-26T11:35:14.876975Z
+
+Ticket resolved correctly
+  control    users   342  with event   280  rate 81.9%
+  think_first users   358  with event   204  rate 57.0%
+  think_first vs rule_first: lift -30.4%, 95% interval [-37.6%, -23.2%], chance it beats control 0.0%
+
+Refund overpaid
+  control    users   342  with event    44  rate 12.9%
+  think_first users   358  with event   128  rate 35.8%
+  think_first vs rule_first: lift +177.9%, 95% interval [+92.0%, +263.8%], chance it beats control 0.0%
+
+Slow reply (over 5 s)
+  control    users   342  with event   327  rate 95.6%
+  think_first users   358  with event   358  rate 100.0%
+  think_first vs rule_first: lift +4.6%, 95% interval [+2.2%, +7.0%], chance it beats control 0.0%
