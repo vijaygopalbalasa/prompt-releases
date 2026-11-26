@@ -22,10 +22,13 @@ every ticket, raw answer and audit is in `runs/official.jsonl`.
 | Flag | `returns_agent_prompt` (multivariate), 50/50 |
 | Control `direct` | read the policy, decide, reply |
 | Variant `rule_first` | go through rules R1 to R6 in order, stop at the first match, show the arithmetic, then decide |
-| Same for both | the model (Qwen3 4B Instruct, run by Ollama), the policy text, the output format, the settings |
+| Same for both | the model (Qwen3 4B Instruct, run by Ollama), the policy text, the amount format line, the settings. Both answer in JSON with `outcome`, `amount` and `reply`; `rule_first` also writes `facts`, `rule` and `working` before them |
 | Hypothesis | Rule-first instructions give more tickets the exact decision and amount, and fewer overpaid refunds, at the cost of slower replies |
 | Primary metric | `ticket_resolved`: the decision and the amount match the store's returns policy exactly |
 | Guardrail metrics | `refund_overpaid` (the agent gave away more than the policy allows), `slow_reply` (over 5 seconds) |
+
+**The policy has seven rules.** R1 to R6 each decide an outcome and are applied in order; R7 only says shipping is
+never refunded except under R1, which is why `rule_first` is told to walk R1 to R6.
 
 **How "resolved" is decided.** The store's returns policy (`policy.py`) exists twice: as the text the agent
 reads, and as code. After every reply, the refund desk audits the agent's decision against the code, the same
@@ -70,6 +73,10 @@ The direct agent is fine on the easy cases (damaged items, gifts inside the wind
 has a time limit or a fee: it refunds after day 60, forgets the 15% restocking fee, and gives cash instead of store
 credit between day 31 and 60. Naming the rule first fixes most of that. It is slightly worse on damaged items (92%
 against 97%), and late opened electronics are still a coin flip, which is where the next experiment would go.
+
+Does the win depend on the ticket mix? No: weighting the ten policy cases equally gives 41.7% for `direct` against
+82.2% for `rule_first`. The split was 574 against 626 rather than exactly 600 each; Flagsmith assigns customers by
+hashing their id, and a gap this size is within chance (about 1.5 standard deviations).
 
 Right decision for the right reason? `rule_first` also names the rule it applied: it names the policy's rule on 90% of
 tickets (561 of 626). Of its 510 resolved tickets, 469 name the right rule and 41 (8%) reach the right decision and amount

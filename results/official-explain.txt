@@ -12,6 +12,8 @@ R6 deny  unused, after day 60                             6/107     6%     75/11
 R6 refund  unused, day 30 or sooner                      48/80     60%     76/79     96%
 R6 store_credit  unused, day 31 to 60                    17/80     21%     64/92     70%
 
+equal weight per policy case: direct 41.7%  rule_first 82.2%
+
 mistakes by kind
   direct     users 574  wrong decision 263  right decision, wrong amount 51  (no usable answer 0)  overpaid 255  median reply 2.8s  median output tokens 67
   rule_first users 626  wrong decision 101  right decision, wrong amount 15  (no usable answer 0)  overpaid 83  median reply 7.7s  median output tokens 188

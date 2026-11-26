@@ -27,6 +27,10 @@ for key in sorted(by):
         cells.append(f"{sum(r['grade']['resolved'] for r in rs):>6d}/{len(rs):<4d}{(sum(r['grade']['resolved'] for r in rs) / len(rs) if rs else 0):>6.0%}" if rs else f"{'-':>18s}")
     print(f"{key + '  ' + LABEL.get(key, ''):52s}" + "".join(f"{c:>18s}" for c in cells))
 
+# Equal weight per policy case: the result should not depend on how many tickets of each case the generator drew.
+eq = {v: [sum(r["grade"]["resolved"] for r in by[k][v]) / len(by[k][v]) for k in by if by[k][v]] for v in variants}
+print("\nequal weight per policy case: " + "  ".join(f"{v} {sum(x) / len(x):.1%}" for v, x in eq.items()))
+
 print("\nmistakes by kind")
 for v in variants:
     rs = [r for r in rows if r["variant"] == v]
