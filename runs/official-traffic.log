@@ -2,3 +2,4 @@
 40/1200  direct: 7/20 correct  rule_first: 18/20 correct  (187s)
 60/1200  direct: 11/31 correct  rule_first: 26/29 correct  (283s)
 80/1200  direct: 16/41 correct  rule_first: 32/39 correct  (398s)
+100/1200  direct: 19/52 correct  rule_first: 38/48 correct  (528s)

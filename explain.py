@@ -5,6 +5,12 @@ Flagsmith says which version wins. This says why. Usage: .venv/bin/python explai
 import json, statistics, sys
 from collections import defaultdict
 
+LABEL = {
+    "R1 refund": "damaged, refund + shipping", "R2 deny": "final sale", "R3 deny": "used",
+    "R4 store_credit": "gift, day 60 or sooner", "R4 deny": "gift, after day 60",
+    "R5 refund": "opened electronics, minus 15%", "R5 deny": "opened electronics, after day 30",
+    "R6 refund": "unused, day 30 or sooner", "R6 store_credit": "unused, day 31 to 60", "R6 deny": "unused, after day 60",
+}
 rows = [json.loads(l) for l in open(sys.argv[1])]
 variants = sorted({r["variant"] for r in rows})
 by = defaultdict(lambda: defaultdict(list))
@@ -13,13 +19,13 @@ for r in rows:
     by[key][r["variant"]].append(r)
 
 print(f"{len(rows)} users from {sys.argv[1]}\n")
-print(f"{'policy case':22s}" + "".join(f"{v:>18s}" for v in variants))
+print(f"{'policy case':52s}" + "".join(f"{v:>18s}" for v in variants))
 for key in sorted(by):
     cells = []
     for v in variants:
         rs = by[key][v]
         cells.append(f"{sum(r['grade']['resolved'] for r in rs):>6d}/{len(rs):<4d}{(sum(r['grade']['resolved'] for r in rs) / len(rs) if rs else 0):>6.0%}" if rs else f"{'-':>18s}")
-    print(f"{key:22s}" + "".join(f"{c:>18s}" for c in cells))
+    print(f"{key + '  ' + LABEL.get(key, ''):52s}" + "".join(f"{c:>18s}" for c in cells))
 
 print("\nmistakes by kind")
 for v in variants:
