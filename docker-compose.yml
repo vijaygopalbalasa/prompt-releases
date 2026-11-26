@@ -48,7 +48,6 @@ services:
     environment:
       POSTGRES_PASSWORD: password
       POSTGRES_DB: flagsmith
-    container_name: flagsmith_postgres
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
