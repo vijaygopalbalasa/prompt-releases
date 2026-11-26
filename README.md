@@ -71,6 +71,30 @@ The hypothesis came from a 30-ticket pilot (`pilot.py`, 50% against 97%). The ex
 Raw data: every ticket, raw model answer and audit is in `runs/official.jsonl`; Flagsmith's numbers in
 `results/official-results.txt`.
 
+## Fair questions
+
+- **Isn't this just "reasoning beats no reasoning"?** Yes, and that is exactly the change someone wanted to ship.
+  The point is that it costs something: about 120 more output tokens and 5 more seconds per ticket. Flagsmith
+  measured both sides, so the decision is made with the price on the table, not on a hunch.
+- **The same person wrote the agent and the grader.** The grader is the policy as code (`policy.decide`, about 20
+  lines, with tests in `tests/test_policy.py`). It is the same for both versions, and every ticket's facts,
+  expected answer and the model's raw reply are in `runs/official.jsonl`, so any number can be checked by hand.
+- **Direct scores 0% on three cases.** That is what this 4B model does with those instructions: it ignores the
+  60-day gift window and the 15% restocking fee every time. A larger model would likely do better, which is a
+  reason to run the same experiment again when you change models.
+- **Why "experiment 8"?** Experiments 1 to 7 on this self-hosted Flagsmith were plumbing tests (setup, a
+  20-customer smoke test, rollout checks). Experiment 8 is the only one whose numbers are reported.
+
+## Use it for your own agent
+
+The pieces are separate on purpose, so the same test works for any agent change you can check:
+
+1. Put your versions behind one multivariate flag (`setup_experiment.py` creates it through Flagsmith's admin API).
+2. In your app, call `get_experiment_flag(flag, identifier=user)` and pick the version from its value (`service.py`).
+3. Replace `policy.decide` and `policy.grade` with your own check of a good answer (a known right answer, a test
+   suite that runs, a schema that validates), and send `track_event` for success, harm and cost.
+4. Send traffic, read the verdict (`results.py`), and roll out the winner with the same flag (`ship_winner.py`).
+
 ## How it is built
 
 ```
