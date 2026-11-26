@@ -32,7 +32,44 @@ resolved depends only on what the model answered. Every ticket, raw answer and a
 
 ## Results
 
-RESULTS_PLACEHOLDER
+Experiment run on Nov 26, 2026 (09:13 to 11:15 IST): 1,200 simulated customers, split by Flagsmith.
+
+![Flagsmith experiment results: rule_first wins with over 99% probability, +79.9% lift](docs/flagsmith-results.png)
+
+| Metric (Flagsmith Experimentation) | direct (574 users) | rule_first (626 users) | Flagsmith's verdict |
+|---|---|---|---|
+| Ticket resolved correctly (primary, up) | 45.3% | **81.5%** | +79.9% lift, 95% credible interval [+62.3%, +97.4%], over 99% chance to be best |
+| Refund overpaid (down) | 44.4% | **13.3%** | -70.2%, interval [-76.7%, -63.6%] |
+| Slow reply, over 5 s (the cost) | 0.5% | 93.3% | no interval: control has 3 slow replies, under Flagsmith's minimum of 5 conversions |
+
+Median reply: 2.8 s for `direct`, 7.7 s for `rule_first` (188 output tokens against 67). So the change ships, with
+its price stated: replies take about 5 seconds longer, and in return the agent stops giving away most of the
+refunds it should have refused. The winner was then rolled out with the same flag (`ship_winner.py`): the experiment
+shows "rule_first rolled out to everyone", and 20 new customers all got `rule_first`.
+
+**Why it won** (`explain.py runs/official.jsonl`, exact decision and amount, per policy case):
+
+| Policy case | direct | rule_first |
+|---|---|---|
+| R1 damaged: refund plus shipping | 97% | 92% |
+| R2 final sale: deny | 82% | 92% |
+| R3 used: deny | 54% | 97% |
+| R4 gift within 60 days: store credit | 97% | 95% |
+| R4 gift after day 60: deny | 0% | 87% |
+| R5 opened electronics within 30 days: refund minus 15% | 0% | 82% |
+| R5 opened electronics after day 30: deny | 0% | 49% |
+| R6 unused within 30 days: refund | 60% | 96% |
+| R6 unused, day 31 to 60: store credit | 21% | 70% |
+| R6 unused after day 60: deny | 6% | 63% |
+
+The direct agent is fine on the easy cases (damaged items, gifts inside the window) and fails wherever the policy
+has a time limit or a fee: it refunds after day 60, forgets the 15% restocking fee, and gives cash instead of store
+credit between day 31 and 60. Naming the rule first fixes most of that. It is slightly worse on damaged items (92%
+against 97%), and late opened electronics are still a coin flip, which is where the next experiment would go.
+
+The hypothesis came from a 30-ticket pilot (`pilot.py`, 50% against 97%). The experiment used fresh customers.
+Raw data: every ticket, raw model answer and audit is in `runs/official.jsonl`; Flagsmith's numbers in
+`results/official-results.txt`.
 
 ## How it is built
 
@@ -71,7 +108,7 @@ docker compose up -d                             # Flagsmith, Postgres, task pro
 .venv/bin/python app.py                          # http://127.0.0.1:5050
 .venv/bin/python traffic.py 1200 run1            # in a second terminal
 .venv/bin/python results.py --refresh
-.venv/bin/python explain.py runs/app.jsonl
+.venv/bin/python explain.py runs/app.jsonl       # the official run: runs/official.jsonl
 .venv/bin/python ship_winner.py rule_first
 ```
 

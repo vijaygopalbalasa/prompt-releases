@@ -1,0 +1,19 @@
+
+Rule-first instructions vs direct answer  [running]
+Hypothesis: If the returns agent names the matching policy rule and shows its arithmetic before deciding, more tickets get the exact decision and amount, and fewer refunds are overpaid, at the cost of slower replies.
+as of 2026-11-26T05:42:08.069699Z
+
+Ticket resolved correctly
+  control    users   574  with event   260  rate 45.3%
+  rule_first users   626  with event   510  rate 81.5%
+  rule_first vs direct: lift +79.9%, 95% interval [+62.3%, +97.4%], chance it beats control 100.0%
+
+Refund overpaid
+  control    users   574  with event   255  rate 44.4%
+  rule_first users   626  with event    83  rate 13.3%
+  rule_first vs direct: lift -70.2%, 95% interval [-76.7%, -63.6%], chance it beats control 100.0%
+
+Slow reply (over 5 s)
+  control    users   574  with event     3  rate 0.5%
+  rule_first users   626  with event   584  rate 93.3%
+  rule_first: still collecting data

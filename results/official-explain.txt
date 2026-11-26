@@ -1,0 +1,17 @@
+1200 users from runs/official.jsonl
+
+policy case                                                     direct        rule_first
+R1 refund  damaged, refund + shipping                    67/69     97%     69/75     92%
+R2 deny  final sale                                      50/61     82%     57/62     92%
+R3 deny  used                                            38/71     54%     84/87     97%
+R4 deny  gift, after day 60                               0/23      0%     13/15     87%
+R4 store_credit  gift, day 60 or sooner                  34/35     97%     39/41     95%
+R5 deny  opened electronics, after day 30                 0/32      0%     19/39     49%
+R5 refund  opened electronics, minus 15%                  0/16      0%     14/17     82%
+R6 deny  unused, after day 60                             6/107     6%     75/119    63%
+R6 refund  unused, day 30 or sooner                      48/80     60%     76/79     96%
+R6 store_credit  unused, day 31 to 60                    17/80     21%     64/92     70%
+
+mistakes by kind
+  direct     users 574  wrong decision 263  right decision, wrong amount 51  (no usable answer 0)  overpaid 255  median reply 2.8s  median output tokens 67
+  rule_first users 626  wrong decision 101  right decision, wrong amount 15  (no usable answer 0)  overpaid 83  median reply 7.7s  median output tokens 188
