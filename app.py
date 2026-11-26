@@ -28,6 +28,25 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path in ("/", "/index.html"):
             return self._send(200, PAGE, "text/html; charset=utf-8")
+        if self.path.startswith("/api/recent"):
+            # Live view of every ticket in this run (visitors and simulated customers): totals plus the newest rows.
+            if self.headers.get("Host", "").split(":")[0] not in ("127.0.0.1", "localhost"):
+                return self._send(403, b'{"error":"local requests only"}')
+            try:
+                since = int(self.path.split("since=", 1)[1]) if "since=" in self.path else 0
+            except ValueError:
+                since = 0
+            rows = [json.loads(l) for l in open(LOG)] if os.path.exists(LOG) else []
+            totals = {}
+            for r in rows:
+                t = totals.setdefault(r["variant"], {"n": 0, "ok": 0, "seconds": 0.0})
+                t["n"] += 1
+                t["ok"] += int(r["grade"]["resolved"])
+                t["seconds"] += r["answer"].get("_seconds", 0)
+            new = rows[max(since, len(rows) - 12):]
+            body = {"count": len(rows), "totals": totals,
+                    "rows": [{k: r[k] for k in ("user", "variant", "message", "answer", "expected", "grade")} for r in new]}
+            return self._send(200, json.dumps(body).encode())
         self._send(404, b'{"error":"not found"}')
 
     def do_POST(self):

@@ -30,10 +30,10 @@ button:disabled{opacity:.5;cursor:wait}
 <div class="wrap">
   <h1>Trailhead Outfitters support desk</h1>
   <p class="sub">A returns agent (Qwen3 4B, running locally) answers each customer. Flagsmith decides which instructions it runs with, and the refund desk audits every decision against the store's returns policy.</p>
-  <div class="bar"><button id="go" type="button">New customer ticket</button><span class="mono" id="who"></span></div>
+  <div class="bar"><button id="go" type="button">New customer ticket</button><button id="live" type="button">Watch live traffic</button><span class="mono" id="who"></span></div>
   <div class="tally">
-    <div class="card"><div class="k"><span class="tag direct">direct</span> this session</div><div class="big" id="t-direct">-</div><div class="mono" id="s-direct"></div></div>
-    <div class="card"><div class="k"><span class="tag rule_first">rule_first</span> this session</div><div class="big" id="t-rule_first">-</div><div class="mono" id="s-rule_first"></div></div>
+    <div class="card"><div class="k"><span class="tag direct">direct</span> <span class="scope">this session</span></div><div class="big" id="t-direct">-</div><div class="mono" id="s-direct"></div></div>
+    <div class="card"><div class="k"><span class="tag rule_first">rule_first</span> <span class="scope">this session</span></div><div class="big" id="t-rule_first">-</div><div class="mono" id="s-rule_first"></div></div>
   </div>
   <div id="list"></div>
 </div>
@@ -42,9 +42,9 @@ const $ = (id) => document.getElementById(id);
 const tally = { direct: { n: 0, ok: 0, s: 0 }, rule_first: { n: 0, ok: 0, s: 0 } };
 const money = (x) => Number(x).toFixed(2);
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-function render(r) {
+function render(r, live) {
   const t = tally[r.variant];
-  if (t) {
+  if (t && !live) {
     t.n++; t.ok += r.grade.resolved ? 1 : 0; t.s += r.answer._seconds || 0;
     $("t-" + r.variant).textContent = `${t.ok} of ${t.n} correct`;
     $("s-" + r.variant).textContent = `average reply ${(t.s / t.n).toFixed(1)} s`;
@@ -62,6 +62,30 @@ function render(r) {
   row.append(left, right);
   $("list").prepend(row);
 }
+// Live mode: every ticket in this run (simulated customers included), newest first, with run totals.
+let liveSince = null, liveTimer = null;
+function setTotals(totals) {
+  for (const v of ["direct", "rule_first"]) {
+    const t = totals[v]; if (!t) continue;
+    $("t-" + v).textContent = `${t.ok} of ${t.n} correct (${Math.round((100 * t.ok) / t.n)}%)`;
+    $("s-" + v).textContent = `average reply ${(t.seconds / t.n).toFixed(1)} s`;
+  }
+}
+async function poll() {
+  try {
+    const r = await fetch(`/api/recent?since=${liveSince ?? 0}`); const j = await r.json();
+    if (liveSince === null) { liveSince = Math.max(0, j.count - 6); return poll(); }
+    for (const row of j.rows) render(row, true);
+    liveSince = j.count; setTotals(j.totals);
+    $("who").textContent = `${j.count} tickets in this run`;
+    for (const n of [...$("list").children].slice(24)) n.remove();
+  } catch (e) { $("who").textContent = "live view: " + e.message; }
+}
+$("live").onclick = () => {
+  if (liveTimer) { clearInterval(liveTimer); liveTimer = null; $("live").textContent = "Watch live traffic"; return; }
+  for (const s of document.querySelectorAll(".scope")) s.textContent = "this run";
+  liveSince = null; poll(); liveTimer = setInterval(poll, 1500); $("live").textContent = "Stop live view";
+};
 $("go").onclick = async () => {
   const user = "visitor_" + Math.random().toString(36).slice(2, 10);
   $("go").disabled = true; $("who").textContent = `ticket from ${user}...`;
