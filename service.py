@@ -7,6 +7,7 @@
 """
 import json, os, threading, time, zlib
 from flagsmith import EventProcessorConfig, Flagsmith
+from urllib3.util.retry import Retry
 from agent import answer
 from policy import decide, grade
 from tickets import make
@@ -16,8 +17,10 @@ _lock = threading.Lock()
 
 
 def client(state):
+    # A busy local Flagsmith can take several seconds to answer; wait longer and retry rather than fail the ticket.
+    retries = Retry(total=3, backoff_factor=1, status_forcelist=(500, 502, 503, 504), allowed_methods=False)
     return Flagsmith(environment_key=state["env_key"], api_url=os.environ.get("FLAGSMITH_SDK_API", "http://localhost:8000/api/v1/"),
-                     enable_events=True,
+                     request_timeout_seconds=30, retries=retries, enable_events=True,
                      event_processor_config=EventProcessorConfig(events_api_url=os.environ.get("EVENTS_URL", "http://localhost:8000/api/")))
 
 

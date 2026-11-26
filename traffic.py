@@ -14,7 +14,15 @@ URL = (sys.argv[3] if len(sys.argv) > 3 else "http://127.0.0.1:5050") + "/api/ti
 tot = defaultdict(lambda: [0, 0])
 t0 = time.time()
 for i in range(N):
-    r = requests.post(URL, json={"user": f"{PREFIX}_{i:05d}"}, timeout=300).json()
+    for attempt in range(3):  # a slow Flagsmith or model can fail one request; send the same customer again
+        r = requests.post(URL, json={"user": f"{PREFIX}_{i:05d}"}, timeout=300).json()
+        if "variant" in r:
+            break
+        print(f"{PREFIX}_{i:05d} attempt {attempt + 1}: {r.get('error', r)}", flush=True)
+        time.sleep(5)
+    else:
+        print(f"{PREFIX}_{i:05d} skipped after 3 attempts", flush=True)
+        continue
     t = tot[r["variant"]]
     t[0] += 1
     t[1] += r["grade"]["resolved"]

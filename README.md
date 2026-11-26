@@ -109,7 +109,7 @@ Needs Docker, Python 3.11+, and [Ollama](https://ollama.com).
 ollama pull qwen3:4b-instruct-2507-q4_K_M
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python bootstrap.py --env-only        # local secrets in .env
-docker compose up -d                             # Flagsmith, Postgres, task processor (about 2 minutes)
+docker compose up -d                             # Flagsmith, Postgres, task processor (about 2 minutes; or docker-compose up -d)
 .venv/bin/python bootstrap.py                    # local admin user, token in .token
 .venv/bin/python setup_experiment.py             # flag, metrics, experiment
 .venv/bin/python app.py                          # http://127.0.0.1:5050
@@ -120,7 +120,7 @@ docker compose up -d                             # Flagsmith, Postgres, task pro
 .venv/bin/python setup_experiment.py --follow-up # release 2: rule_first against think_first (new org, new state.json)
 ```
 
-Quick look first (about 5 minutes): `traffic.py 40 smoke` sends 40 customers; `results.py --refresh` then shows
+Quick look first (5 to 10 minutes, depending on your machine): `traffic.py 40 smoke` sends 40 customers; `results.py --refresh` then shows
 Flagsmith's numbers (too few customers for a verdict, but every piece runs).
 
 The Flagsmith dashboard is at http://localhost:8000 (log in with the email and password in `.env`).
