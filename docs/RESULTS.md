@@ -99,4 +99,4 @@ users, 280 and 204 resolved, 44 and 128 overpaid). Raw data `runs/followup.jsonl
 - "Current rollout 100%" on a running experiment means every customer is enrolled; the 50/50 below it is the split.
 - After `ship_winner.py` the experiment shows "Completed" and "... rolled out to everyone".
 - Experiments 1 to 7 on this self-hosted Flagsmith were plumbing tests (setup, a 20-customer smoke test, rollout
-  checks). Experiment 9 is a 30-customer run filmed for the video. Only 8 and 10 are reported.
+  checks). Experiment 9 is a 30-customer run filmed for the video (`runs/camera.jsonl`; the video's ticket close-ups come from it). Only 8 and 10 are reported.

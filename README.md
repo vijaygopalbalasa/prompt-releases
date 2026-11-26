@@ -38,7 +38,7 @@ Full tables, per-rule breakdown, the follow-up and run notes: **[docs/RESULTS.md
 | Control `direct` | read the policy, decide, reply |
 | Variant `rule_first` | go through rules R1 to R6 in order, stop at the first match, show the arithmetic, then decide |
 | Same for both | the model (Qwen3 4B Instruct, run by Ollama), the policy text, the amount format line, the settings |
-| Hypothesis | rule-first instructions give more tickets the exact decision and amount, and fewer overpaid refunds, at the cost of slower replies (committed Nov 25, before any traffic) |
+| Hypothesis | rule-first instructions give more tickets the exact decision and amount, and fewer overpaid refunds, at the cost of slower replies (from a 30-ticket pilot, `pilot.py`; committed Nov 25, before the experiment's first customer) |
 | Primary metric | `ticket_resolved`: the decision and the amount match the store's returns policy exactly |
 | Guardrail metrics | `refund_overpaid` (the agent gave away more than the policy allows), `slow_reply` (over 5 seconds) |
 
@@ -50,7 +50,7 @@ depends only on what the model answered. Every ticket, raw answer and audit is i
 **Traffic is simulated** (the hackathon allows it). Each simulated customer gets a freshly generated ticket (item,
 price, days since delivery, condition, final sale, gift, damage), sent to the app over HTTP.
 
-**Written down first.** Both hypotheses were committed before the first customer: release 1 on Nov 25 (`172987a`),
+**Written down first.** Both hypotheses were committed before each experiment's first customer: release 1 on Nov 25 (`172987a`),
 release 2 22 seconds before its first customer (`c7315e4`). Timestamps in [docs/RESULTS.md](docs/RESULTS.md).
 
 ## Fair questions
