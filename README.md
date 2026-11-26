@@ -113,6 +113,10 @@ docker compose up -d                             # Flagsmith, Postgres, task pro
 ```
 
 The Flagsmith dashboard is at http://localhost:8000 (log in with the email and password in `.env`).
+Port 8000 taken? Set `FLAGSMITH_PORT=8100` for `docker compose`, and `FLAGSMITH_API=http://localhost:8100/api/v1`,
+`FLAGSMITH_SDK_API=http://localhost:8100/api/v1/`, `EVENTS_URL=http://localhost:8100/api/` for the scripts.
+
+Tests (the policy answer key): `.venv/bin/pip install pytest && .venv/bin/pytest -q`.
 
 ## Limits, plainly
 
