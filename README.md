@@ -2,8 +2,9 @@
 
 [![tests](https://github.com/vijaygopalbalasa/prompt-releases/actions/workflows/tests.yml/badge.svg)](https://github.com/vijaygopalbalasa/prompt-releases/actions/workflows/tests.yml)
 
-An AI returns agent told a customer "You'll receive a full refund of $315.95 for the jacket" and sent **31595** to the
-refund system. Nobody would have predicted that from reading the prompt. A test caught it.
+An AI returns agent told a customer "You'll receive a full refund of $315.95 for the jacket" and put **31595** in the
+refund amount. Nobody would have predicted that from reading the prompt. A test caught it (simulated customer, real
+model answer, release 2 below).
 
 This project tests prompt changes the way a team tests a feature: put the versions of the agent's instructions behind
 a Flagsmith multivariate flag, send customers through the app, let Flagsmith Experimentation pick the winner, and roll
@@ -13,7 +14,8 @@ Everything runs locally on self-hosted open source Flagsmith and a small open mo
 
 ## In short
 
-Two experiments on the same flag, Nov 26, 2026. Simulated customers, real model answers, every one audited by code.
+Two experiments on the same flag, Nov 26, 2026 (Flagsmith experiments 8 and 10; [docs/RESULTS.md](docs/RESULTS.md) uses those
+numbers). Simulated customers, real model answers, every one audited by code.
 
 | Release | Customers | Resolved exactly | Overpaid refunds | Median reply | Flagsmith |
 |---|---|---|---|---|---|
