@@ -30,7 +30,8 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, PAGE, "text/html; charset=utf-8")
         if self.path.startswith("/api/recent"):
             # Live view of every ticket in this run (visitors and simulated customers): totals plus the newest rows.
-            if self.headers.get("Host", "").split(":")[0] not in ("127.0.0.1", "localhost"):
+            # The server binds to 127.0.0.1 only; check the peer too, and the Host header against DNS rebinding.
+            if self.client_address[0] not in ("127.0.0.1", "::1") or self.headers.get("Host", "").split(":")[0] not in ("127.0.0.1", "localhost"):
                 return self._send(403, b'{"error":"local requests only"}')
             try:
                 since = int(self.path.split("since=", 1)[1]) if "since=" in self.path else 0
