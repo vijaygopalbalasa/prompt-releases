@@ -2,6 +2,8 @@
 
 [![tests](https://github.com/vijaygopalbalasa/prompt-releases/actions/workflows/tests.yml/badge.svg)](https://github.com/vijaygopalbalasa/prompt-releases/actions/workflows/tests.yml)
 
+**Demo video (2:31):** https://youtu.be/vBhgZtf2Liw
+
 An AI returns agent told a customer "You'll receive a full refund of $315.95 for the jacket" and put **31595** in the
 refund amount. Nobody would have predicted that from reading the prompt. A test caught it (simulated customer, real
 model answer, release 2 below).
