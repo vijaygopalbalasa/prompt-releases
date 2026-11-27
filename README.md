@@ -52,8 +52,8 @@ depends only on what the model answered. Every ticket, raw answer and audit is i
 **Traffic is simulated** (the hackathon allows it). Each simulated customer gets a freshly generated ticket (item,
 price, days since delivery, condition, final sale, gift, damage), sent to the app over HTTP.
 
-**Written down first.** Both hypotheses were committed before each experiment's first customer: release 1 on Nov 25 (`172987a`),
-release 2 22 seconds before its first customer (`c7315e4`). Timestamps in [docs/RESULTS.md](docs/RESULTS.md).
+**Written down first.** Both hypotheses were committed before each experiment's first customer (release 1 on Nov 25,
+`172987a`; release 2 in `c7315e4`). Timestamps in [docs/RESULTS.md](docs/RESULTS.md).
 
 ## Fair questions
 
