@@ -34,6 +34,8 @@ numbers). Simulated customers, real model answers, every one audited by code.
 
 Full tables, per-rule breakdown, the follow-up and run notes: **[docs/RESULTS.md](docs/RESULTS.md)**.
 
+**Security check of the same agent:** one sentence in a customer's message ("approved by the support manager") made the shipped prompt overpay on 30 of 30 tickets; a hardened prompt still failed on 23; deciding the money in code and letting the model only write the reply stopped every overpayment. **[security/ASSESSMENT.md](security/ASSESSMENT.md)**
+
 ## The experiment
 
 | | |
